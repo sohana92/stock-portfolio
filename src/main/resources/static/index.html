@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Dashboard | Stock Investment Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <h2>Portfolio</h2>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <span class="nav-icon">◉</span> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-section="stock">
+                    <span class="nav-icon">📈</span> Stock
+                </a>
+                <a href="#" class="nav-item" data-section="mutual-fund">
+                    <span class="nav-icon">📋</span> Mutual Fund
+                </a>
+                <a href="#" class="nav-item" data-section="news">
+                    <span class="nav-icon">📰</span> News
+                </a>
+                <a href="#" class="nav-item" data-section="forex">
+                    <span class="nav-icon">💱</span> Forex
+                </a>
+                <a href="#" class="nav-item" data-section="crypto">
+                    <span class="nav-icon">₿</span> Crypto
+                </a>
+                <a href="#" class="nav-item" data-section="settings">
+                    <span class="nav-icon">⚙</span> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="live-indicator">
+                    <span class="pulse"></span> Live Data
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <header class="header">
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search stocks, symbols (e.g. AAPL, TSLA)..." />
+                    <button id="searchBtn" class="search-btn">Search</button>
+                </div>
+                <div class="header-actions">
+                    <select id="userId">
+                        <option value="1">User 1</option>
+                        <option value="2">User 2</option>
+                        <option value="3">User 3</option>
+                    </select>
+                    <button id="refreshBtn" class="btn-primary">Refresh</button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <h1 class="section-title">Dashboard</h1>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Invested</h4>
+                        <p class="stat-value" id="invested">-</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Portfolio Value</h4>
+                        <p class="stat-value" id="currentValue">-</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Profit / Loss</h4>
+                        <p class="stat-value" id="profitLoss">-</p>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card large">
+                        <h3>Investment / Portfolio Value Trend</h3>
+                        <canvas id="performanceChart" height="250"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Diversification</h3>
+                        <canvas id="diversificationChart" height="220"></canvas>
+                    </div>
+                </div>
+
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3>Dividend by Year</h3>
+                        <canvas id="dividendBarChart" height="220"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Dividend Cumulated</h3>
+                        <canvas id="dividendCumulativeChart" height="220"></canvas>
+                    </div>
+                </div>
+
+                <div class="trending-section">
+                    <h3>Current Trending Stocks</h3>
+                    <div class="trending-grid" id="trendingStocks">
+                        <div class="loading">Loading trending stocks...</div>
+                    </div>
+                </div>
+
+                <div class="table-card">
+                    <h3>Recent Transactions</h3>
+                    <div id="transactions">
+                        <div class="loading">Loading...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stock Section -->
+            <section id="stock" class="section">
+                <h1 class="section-title">Stock</h1>
+                <div class="search-stock">
+                    <input type="text" id="stockSearchInput" placeholder="Enter stock symbol (e.g. AAPL, MSFT)" />
+                    <button id="stockSearchBtn" class="btn-primary">Get Quote</button>
+                </div>
+                <div id="stockQuoteResult" class="quote-result"></div>
+                <div class="chart-card" id="stockHistorySection" style="display:none;">
+                    <h3>Price History (1 Year)</h3>
+                    <canvas id="stockHistoryChart" height="300"></canvas>
+                </div>
+                <div class="trending-section">
+                    <h3>Popular Stocks</h3>
+                    <div class="trending-grid" id="popularStocks"></div>
+                </div>
+            </section>
+
+            <!-- Mutual Fund Section -->
+            <section id="mutual-fund" class="section">
+                <h1 class="section-title">Mutual Fund</h1>
+                <div class="mutual-funds-grid" id="mutualFunds">
+                    <div class="loading">Loading mutual fund data...</div>
+                </div>
+            </section>
+
+            <!-- News Section -->
+            <section id="news" class="section">
+                <h1 class="section-title">News</h1>
+                <div class="news-grid" id="newsList">
+                    <div class="loading">Loading news...</div>
+                </div>
+            </section>
+
+            <!-- Forex Section -->
+            <section id="forex" class="section">
+                <h1 class="section-title">Forex</h1>
+                <div class="forex-grid" id="forexRates">
+                    <div class="loading">Loading forex rates...</div>
+                </div>
+            </section>
+
+            <!-- Crypto Section -->
+            <section id="crypto" class="section">
+                <h1 class="section-title">Crypto</h1>
+                <div class="crypto-grid" id="cryptoRates">
+                    <div class="loading">Loading crypto prices...</div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings" class="section">
+                <h1 class="section-title">Settings</h1>
+                <div class="settings-card">
+                    <h3>Portfolio Preferences</h3>
+                    <div class="settings-item">
+                        <label>Refresh Interval (seconds)</label>
+                        <select id="refreshInterval">
+                            <option value="30">30</option>
+                            <option value="60" selected>60</option>
+                            <option value="120">120</option>
+                            <option value="300">300</option>
+                        </select>
+                    </div>
+                    <div class="settings-item">
+                        <label>Currency Display</label>
+                        <select id="currencyDisplay">
+                            <option value="USD" selected>USD ($)</option>
+                            <option value="EUR">EUR (€)</option>
+                            <option value="GBP">GBP (£)</option>
+                        </select>
+                    </div>
+                    <div class="settings-item">
+                        <label>Theme</label>
+                        <select id="themeSelect">
+                            <option value="dark" selected>Dark</option>
+                            <option value="light">Light</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
