@@ -1,21 +1,20 @@
 package com.stockportfolio.service;
 
-import com.stockportfolio.service.dto.FxQuoteDTO;
-import com.stockportfolio.service.dto.HistoricalQuoteDTO;
-import com.stockportfolio.service.dto.NewsItemDTO;
-import com.stockportfolio.service.dto.StockQuoteDTO;
+import com.stockportfolio.dto.HistoricalQuoteDTO;
+import com.stockportfolio.dto.NewsItemDTO;
+import com.stockportfolio.dto.StockQuoteDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 import yahoofinance.Stock;
 import yahoofinance.YahooFinance;
 import yahoofinance.histquotes.Interval;
-import yahoofinance.quotes.fx.FxQuote;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
-import java.time.ZoneId;
+import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -23,6 +22,14 @@ import java.util.stream.Collectors;
 public class YahooFinanceDataService {
 
     private static final Logger log = LoggerFactory.getLogger(YahooFinanceDataService.class);
+
+    private final RestTemplate restTemplate;
+
+    @Value("${finnhub.api.base-url:https://finnhub.io/api/v1}")
+    private String finnhubBaseUrl;
+
+    @Value("${finnhub.api.key}")
+    private String finnhubApiKey;
 
     // Trending/popular stock symbols for display
     private static final String[] TRENDING_SYMBOLS = {
@@ -40,10 +47,9 @@ public class YahooFinanceDataService {
             "BTC-USD", "ETH-USD", "BNB-USD", "XRP-USD", "SOL-USD", "DOGE-USD", "ADA-USD"
     };
 
-    // Major forex pairs
-    private static final String[] FOREX_PAIRS = {
-            "USDEUR=X", "USDGBP=X", "USDJPY=X", "USDCHF=X", "AUDUSD=X"
-    };
+    public YahooFinanceDataService(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     public StockQuoteDTO getStockQuote(String symbol) {
         try {
@@ -92,21 +98,6 @@ public class YahooFinanceDataService {
         return data.isEmpty() ? getDemoTrendingStocks().subList(0, 4) : data;
     }
 
-    public List<FxQuoteDTO> getForexRates() {
-        List<FxQuoteDTO> result = new ArrayList<>();
-        for (String pair : FOREX_PAIRS) {
-            try {
-                FxQuote fx = YahooFinance.getFx(pair);
-                if (fx != null && fx.getPrice() != null) {
-                    result.add(new FxQuoteDTO(pair.replace("=X", ""), fx.getPrice()));
-                }
-            } catch (Exception e) {
-                log.debug("FX fetch failed for {}: {}", pair, e.getMessage());
-            }
-        }
-        return result.isEmpty() ? getDemoForex() : result;
-    }
-
     private List<StockQuoteDTO> getDemoTrendingStocks() {
         return List.of(
             new StockQuoteDTO("AAPL", "Apple Inc", new BigDecimal("189.84"), new BigDecimal("2.15"), new BigDecimal("1.15"), "USD", "Nasdaq"),
@@ -125,14 +116,6 @@ public class YahooFinanceDataService {
             new StockQuoteDTO("BTC-USD", "Bitcoin", new BigDecimal("43250"), new BigDecimal("890"), new BigDecimal("2.1"), "USD", "Crypto"),
             new StockQuoteDTO("ETH-USD", "Ethereum", new BigDecimal("2285"), new BigDecimal("40"), new BigDecimal("1.8"), "USD", "Crypto"),
             new StockQuoteDTO("SOL-USD", "Solana", new BigDecimal("98.50"), new BigDecimal("-0.5"), new BigDecimal("-0.5"), "USD", "Crypto")
-        );
-    }
-
-    private List<FxQuoteDTO> getDemoForex() {
-        return List.of(
-            new FxQuoteDTO("USDEUR", new BigDecimal("0.9245")),
-            new FxQuoteDTO("USDGBP", new BigDecimal("0.7923")),
-            new FxQuoteDTO("USDJPY", new BigDecimal("149.85"))
         );
     }
 
@@ -161,7 +144,10 @@ public class YahooFinanceDataService {
     }
 
     private List<HistoricalQuoteDTO> getDemoHistorical(String symbol, int days) {
-        BigDecimal base = new BigDecimal("100");
+        // Generate a deterministic base price per symbol so different symbols
+        // have clearly different demo histories even without live data.
+        int hash = Math.abs(Objects.requireNonNullElse(symbol, "DEMO").hashCode());
+        BigDecimal base = BigDecimal.valueOf(50 + (hash % 200)); // 50 - 250
         List<HistoricalQuoteDTO> result = new ArrayList<>();
         for (int i = days; i >= 0; i--) {
             LocalDate d = LocalDate.now().minusDays(i);
@@ -172,8 +158,41 @@ public class YahooFinanceDataService {
         return result;
     }
 
+    /**
+     * Fetch live, trending stock-related news using Finnhub's /news endpoint.
+     * Falls back to a small static set if the API fails.
+     */
+    @SuppressWarnings("unchecked")
     public List<NewsItemDTO> getPlaceholderNews() {
-        // Yahoo Finance Java API doesn't expose news - provide placeholder for UI
+        String url = finnhubBaseUrl + "/news?category=general&token=" + finnhubApiKey;
+        try {
+            List<Map<String, Object>> raw = restTemplate.getForObject(url, List.class);
+            if (raw != null && !raw.isEmpty()) {
+                List<NewsItemDTO> result = new ArrayList<>();
+                for (Map<String, Object> item : raw) {
+                    String title = Objects.toString(item.get("headline"), "");
+                    String link = Objects.toString(item.get("url"), "");
+                    String publisher = Objects.toString(item.get("source"), "");
+                    String summary = Objects.toString(item.get("summary"), "");
+                    Object dt = item.get("datetime");
+                    LocalDateTime publishedAt;
+                    if (dt instanceof Number) {
+                        long epochSeconds = ((Number) dt).longValue();
+                        publishedAt = LocalDateTime.ofInstant(Instant.ofEpochSecond(epochSeconds), ZoneOffset.UTC);
+                    } else {
+                        publishedAt = LocalDateTime.now();
+                    }
+                    result.add(new NewsItemDTO(title, link, publisher, publishedAt, summary));
+                }
+                if (!result.isEmpty()) {
+                    return result;
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("Finnhub news fetch failed: {}", ex.getMessage());
+        }
+
+        // Fallback static news
         return Arrays.asList(
                 new NewsItemDTO("Market Update: Stocks Rally on Fed Hints",
                         "#", "Financial Times", LocalDate.now().atStartOfDay(), "Markets gain amid dovish Fed signals."),

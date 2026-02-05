@@ -258,7 +258,12 @@ body {
 }
 
 .chart-card.large {
-    grid-column: 1 / -1;
+    grid-column: span 2;
+    max-width: 900px;
+}
+
+.chart-card.medium {
+    max-width: 640px;
 }
 
 .chart-card h3 {
@@ -445,30 +450,6 @@ th {
     font-size: 0.9rem;
 }
 
-/* Forex */
-.forex-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
-}
-
-.forex-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 20px;
-}
-
-.forex-card .pair {
-    font-weight: 700;
-    margin-bottom: 8px;
-}
-
-.forex-card .rate {
-    font-size: 1.25rem;
-    color: var(--accent-blue);
-}
-
 /* Crypto */
 .crypto-grid {
     display: grid;
@@ -551,6 +532,278 @@ th {
     font-size: 0.75rem;
     font-weight: 600;
     margin-bottom: 12px;
+}
+
+/* Stock types bar */
+.stock-types-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 8px 4px;
+    margin-bottom: 16px;
+}
+
+.stock-type-pill {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.12s;
+}
+.stock-type-pill:hover { transform: translateY(-2px); background: var(--bg-card-hover); }
+
+/* inline global search result */
+.global-search-result { margin-left: 12px; max-width: 420px; }
+
+.stock-action-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.buy-form, .sell-form, .add-stock-form {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.buy-form h4, .sell-form h4, .add-stock-form h4 {
+    margin-bottom: 4px;
+}
+
+.buy-form label, .sell-form label, .add-stock-form label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.buy-form input, .sell-form input, .add-stock-form input,
+.trade-settings select {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.trade-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.trade-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 8px 0 16px;
+}
+
+.trade-filter {
+    min-width: 180px;
+}
+
+.trade-filter label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.trade-filter select {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.stock-action-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.buy-form, .sell-form, .add-stock-form {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.buy-form h4, .sell-form h4, .add-stock-form h4 {
+    margin-bottom: 4px;
+}
+
+.buy-form label, .sell-form label, .add-stock-form label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.buy-form input, .sell-form input, .add-stock-form input,
+.trade-settings select {
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+
+.trade-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+/* Create user form */
+.create-user-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.create-user-form input {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.hint-text {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+/* Chatbot */
+.chatbot-toggle {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.6);
+    z-index: 40;
+}
+
+.chatbot-panel {
+    position: fixed;
+    right: 24px;
+    bottom: 90px;
+    width: 340px;
+    max-height: 480px;
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.85);
+    z-index: 50;
+}
+
+.chatbot-panel.open {
+    display: flex;
+}
+
+.chatbot-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.chatbot-close {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.chatbot-body {
+    padding: 12px 12px 4px;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chatbot-message {
+    max-width: 85%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.chatbot-message.bot {
+    align-self: flex-start;
+    background: var(--bg-secondary);
+}
+
+.chatbot-message.user {
+    align-self: flex-end;
+    background: var(--accent-blue);
+    color: #fff;
+}
+
+.chatbot-input {
+    padding: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+}
+
+.chatbot-input input {
+    flex: 1;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.85rem;
 }
 
 /* Responsive */

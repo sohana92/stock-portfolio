@@ -29,9 +29,6 @@
                 <a href="#" class="nav-item" data-section="news">
                     <span class="nav-icon">📰</span> News
                 </a>
-                <a href="#" class="nav-item" data-section="forex">
-                    <span class="nav-icon">💱</span> Forex
-                </a>
                 <a href="#" class="nav-item" data-section="crypto">
                     <span class="nav-icon">₿</span> Crypto
                 </a>
@@ -53,13 +50,12 @@
                     <input type="text" id="searchInput" placeholder="Search stocks, symbols (e.g. AAPL, TSLA)..." />
                     <button id="searchBtn" class="search-btn">Search</button>
                 </div>
+                <!-- Global search result (renders inline without forcing section switch) -->
+                <div id="globalSearchResult" class="global-search-result" aria-live="polite"></div>
                 <div class="header-actions">
                     <select id="userId">
-                        <option value="1">User 1</option>
-                        <option value="2">User 2</option>
-                        <option value="3">User 3</option>
+                        <option value="" disabled selected>Select user...</option>
                     </select>
-                    <button id="refreshBtn" class="btn-primary">Refresh</button>
                 </div>
             </header>
 
@@ -126,14 +122,139 @@
                     <input type="text" id="stockSearchInput" placeholder="Enter stock symbol (e.g. AAPL, MSFT)" />
                     <button id="stockSearchBtn" class="btn-primary">Get Quote</button>
                 </div>
-                <div id="stockQuoteResult" class="quote-result"></div>
-                <div class="chart-card" id="stockHistorySection" style="display:none;">
-                    <h3>Price History (1 Year)</h3>
-                    <canvas id="stockHistoryChart" height="300"></canvas>
+
+                <!-- Stock types / scrollable stock list -->
+                <div id="stockTypesBar" class="stock-types-bar">
+                    <div class="loading">Loading stocks...</div>
                 </div>
-                <div class="trending-section">
-                    <h3>Popular Stocks</h3>
-                    <div class="trending-grid" id="popularStocks"></div>
+
+                <!-- Sector & stock pickers + mode -->
+                <div class="trade-filters">
+                    <div class="trade-filter">
+                        <label for="sectorFilter">Sector</label>
+                        <select id="sectorFilter">
+                            <option value="">All sectors</option>
+                            <option value="TECHNOLOGY">Technology</option>
+                            <option value="HEALTHCARE">Healthcare</option>
+                            <option value="FINANCIALS">Financials</option>
+                            <option value="CONSUMER_DISCRETIONARY">Consumer Discretionary</option>
+                            <option value="CONSUMER_STAPLES">Consumer Staples</option>
+                            <option value="INDUSTRIALS">Industrials</option>
+                            <option value="ENERGY">Energy</option>
+                            <option value="UTILITIES">Utilities</option>
+                            <option value="REAL_ESTATE">Real Estate</option>
+                            <option value="MATERIALS">Materials</option>
+                            <option value="COMMUNICATION_SERVICES">Communication Services</option>
+                            <option value="OTHER">Other / Custom</option>
+                        </select>
+                    </div>
+                    <div class="trade-filter">
+                        <label for="sectorStockFilter">Stocks in sector</label>
+                        <select id="sectorStockFilter">
+                            <option value="">Select a sector first</option>
+                        </select>
+                    </div>
+                    <div class="trade-filter">
+                        <label for="tradeMode">Mode</label>
+                        <select id="tradeMode">
+                            <option value="full" selected>Full access</option>
+                            <option value="readOnly">Read-only</option>
+                        </select>
+                    </div>
+                    <div class="trade-filter">
+                        <label for="tradeStockType">Stock Type</label>
+                        <select id="tradeStockType">
+                            <option value="COMMON" selected>Common Stock</option>
+                            <option value="PREFERRED">Preferred Stock</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="stockActionPanel" class="stock-action-panel">
+                    <!-- Buy form -->
+                    <form id="buyStockForm" class="buy-form">
+                        <h4>Buy Stock</h4>
+                        <input type="hidden" id="buyStockId" />
+                        <div>
+                            <label>Selected:</label>
+                            <span id="buySelectedSymbol">-</span>
+                        </div>
+                        <div>
+                            <label>Quantity</label>
+                            <input type="number" id="buyQuantity" min="0" step="1" value="1" />
+                        </div>
+                        <div>
+                            <label>Price (per share)</label>
+                            <input type="number" id="buyPrice" min="0" step="0.01" />
+                        </div>
+                        <button type="button" id="buyConfirmBtn" class="btn-primary">Buy</button>
+                    </form>
+
+                    <!-- Sell form -->
+                    <form id="sellStockForm" class="sell-form">
+                        <h4>Sell Stock</h4>
+                        <div>
+                            <label>Selected:</label>
+                            <span id="sellSelectedSymbol">-</span>
+                        </div>
+                        <div>
+                            <label>Quantity</label>
+                            <input type="number" id="sellQuantity" min="0" step="1" value="1" />
+                        </div>
+                        <div>
+                            <label>Price (per share)</label>
+                            <input type="number" id="sellPrice" min="0" step="0.01" />
+                        </div>
+                        <button type="button" id="sellConfirmBtn" class="btn-primary">Sell</button>
+                    </form>
+
+                    <!-- Add stock form -->
+                    <form id="addStockForm" class="add-stock-form">
+                        <h4>Add Stock (admin/demo)</h4>
+                        <div>
+                            <label>Symbol</label>
+                            <input type="text" id="newStockSymbol" />
+                        </div>
+                        <div>
+                            <label>Company Name</label>
+                            <input type="text" id="newStockName" />
+                        </div>
+                        <div>
+                            <label>Sector</label>
+                            <select id="newStockSector">
+                                <option value="TECHNOLOGY">Technology</option>
+                                <option value="HEALTHCARE">Healthcare</option>
+                                <option value="FINANCIALS">Financials</option>
+                                <option value="CONSUMER_DISCRETIONARY">Consumer Discretionary</option>
+                                <option value="CONSUMER_STAPLES">Consumer Staples</option>
+                                <option value="INDUSTRIALS">Industrials</option>
+                                <option value="ENERGY">Energy</option>
+                                <option value="UTILITIES">Utilities</option>
+                                <option value="REAL_ESTATE">Real Estate</option>
+                                <option value="MATERIALS">Materials</option>
+                                <option value="COMMUNICATION_SERVICES">Communication Services</option>
+                                <option value="OTHER" selected>Other / Custom</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Last Known Price</label>
+                            <input type="number" id="newStockPrice" step="0.01" />
+                        </div>
+                        <button type="button" id="addStockBtn" class="btn-primary">Add Stock</button>
+                    </form>
+                </div>
+
+                <div id="stockQuoteResult" class="quote-result"></div>
+                <div class="chart-card medium" id="stockHistorySection" style="display:none;">
+                    <h3>Price History (1 Year)</h3>
+                    <canvas id="stockHistoryChart" height="220"></canvas>
+                </div>
+
+                <div class="table-card" id="watchlistSection">
+                    <h3>Watchlist</h3>
+                    <div id="watchlistContainer">
+                        <div class="loading">Loading watchlist...</div>
+                    </div>
                 </div>
             </section>
 
@@ -150,14 +271,6 @@
                 <h1 class="section-title">News</h1>
                 <div class="news-grid" id="newsList">
                     <div class="loading">Loading news...</div>
-                </div>
-            </section>
-
-            <!-- Forex Section -->
-            <section id="forex" class="section">
-                <h1 class="section-title">Forex</h1>
-                <div class="forex-grid" id="forexRates">
-                    <div class="loading">Loading forex rates...</div>
                 </div>
             </section>
 
@@ -189,6 +302,7 @@
                             <option value="USD" selected>USD ($)</option>
                             <option value="EUR">EUR (€)</option>
                             <option value="GBP">GBP (£)</option>
+                            <option value="INR">INR (₹)</option>
                         </select>
                     </div>
                     <div class="settings-item">
@@ -198,9 +312,39 @@
                             <option value="light">Light</option>
                         </select>
                     </div>
+                    <div class="settings-item">
+                        <label>Create Portfolio User</label>
+                        <form id="createUserForm" class="create-user-form">
+                            <input type="text" id="newUserName" placeholder="Name" />
+                            <input type="email" id="newUserEmail" placeholder="Email" />
+                            <button type="button" id="createUserBtn" class="btn-primary">Add User</button>
+                        </form>
+                        <small class="hint-text">Users are linked to portfolios by the user selector in the header.</small>
+                    </div>
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-toggle" id="chatbotToggle" aria-label="Open portfolio assistant">
+        💬
+    </div>
+    <div class="chatbot-panel" id="chatbotPanel" aria-live="polite">
+        <div class="chatbot-header">
+            <span>Portfolio Assistant</span>
+            <button id="chatbotClose" class="chatbot-close">✕</button>
+        </div>
+        <div class="chatbot-body" id="chatbotMessages">
+            <div class="chatbot-message bot">
+                Hi! I can help with stock quotes (e.g. “quote AAPL”) or your portfolio summary (e.g. “portfolio summary”).<br>
+                <strong>Do not share personal data (names, emails, addresses) here.</strong>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatbotInput" placeholder="Ask about a stock or your portfolio..." />
+            <button id="chatbotSend" class="btn-primary">Send</button>
+        </div>
     </div>
 
     <script src="app.js"></script>

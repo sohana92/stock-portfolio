@@ -1,9 +1,8 @@
 package com.stockportfolio.controller;
 
-import com.stockportfolio.service.dto.FxQuoteDTO;
-import com.stockportfolio.service.dto.HistoricalQuoteDTO;
-import com.stockportfolio.service.dto.NewsItemDTO;
-import com.stockportfolio.service.dto.StockQuoteDTO;
+import com.stockportfolio.dto.HistoricalQuoteDTO;
+import com.stockportfolio.dto.NewsItemDTO;
+import com.stockportfolio.dto.StockQuoteDTO;
 import com.stockportfolio.service.YahooFinanceDataService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,11 +42,6 @@ public class MarketDataController {
             @PathVariable String symbol,
             @RequestParam(defaultValue = "365") int days) {
         return ResponseEntity.ok(yahooFinanceDataService.getHistoricalQuotes(symbol, days));
-    }
-
-    @GetMapping("/forex")
-    public ResponseEntity<List<FxQuoteDTO>> getForexRates() {
-        return ResponseEntity.ok(yahooFinanceDataService.getForexRates());
     }
 
     @GetMapping("/crypto")
